@@ -365,15 +365,23 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const activeCount = dashboardData?.activeInvestmentsCount || 0;
 
   return (
-    <div className="min-h-screen bg-[#060a12] text-slate-100 flex flex-col md:flex-row font-sans max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#060a12] text-slate-100 flex flex-col md:flex-row font-sans w-full max-w-full overflow-x-clip">
       
+      {/* Mobile Drawer Backdrop */}
+      {mobileNavOpen && (
+        <div
+          onClick={() => setMobileNavOpen(false)}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden"
+        />
+      )}
+
       {/* Sidebar Navigation */}
-      <aside className={`w-full md:w-64 border-r border-white/[0.08] bg-[#070b14] shrink-0 flex flex-col justify-between transition-all ${
-        mobileNavOpen ? 'block' : 'hidden md:flex'
+      <aside className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] md:static md:w-64 md:max-w-none md:sticky md:top-0 md:h-screen md:overflow-y-auto border-r border-white/[0.08] bg-[#070b14] shrink-0 flex flex-col justify-between transition-transform duration-200 overflow-y-auto ${
+        mobileNavOpen ? 'translate-x-0 flex' : '-translate-x-full hidden md:flex md:translate-x-0'
       }`}>
         <div>
           {/* Brand header */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-white/[0.08]">
+          <div className="h-16 flex items-center justify-between px-6 border-b border-white/[0.08] shrink-0">
             <button
               onClick={onBackToHome}
               className="flex items-center gap-2.5 text-left focus:outline-none cursor-pointer"
@@ -390,6 +398,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <button
               onClick={() => setMobileNavOpen(false)}
               className="md:hidden text-slate-400 hover:text-white p-1"
+              aria-label="Close navigation menu"
             >
               <X className="h-5 w-5" />
             </button>
@@ -586,21 +595,21 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 bg-[#060a12]">
+      <main className="flex-1 flex flex-col min-w-0 w-full bg-[#060a12] overflow-x-clip">
         
         {/* Top Header */}
-        <header className="h-16 border-b border-white/[0.08] bg-[#070b14]/90 px-4 sm:px-6 flex items-center justify-between shrink-0 backdrop-blur-md">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#070b14]/95 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* Mobile Hamburger Menu Toggle Button */}
             <button
               onClick={() => setMobileNavOpen(true)}
-              className="md:hidden flex items-center justify-center p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white"
+              className="md:hidden flex items-center justify-center p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white shrink-0"
               aria-label="Open navigation menu"
             >
               <LayoutDashboard className="h-5 w-5 text-amber-400" />
             </button>
 
-            <h1 className="text-sm font-bold text-white uppercase tracking-wider truncate">
+            <h1 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider truncate">
               {activeTab === 'plans' ? 'MUTUAL FUNDS PLANS' : activeTab.replace('_', ' ')}
             </h1>
             <span className="text-slate-700 hidden sm:inline">|</span>
@@ -609,7 +618,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               onClick={handleSyncAccruals}
               disabled={refreshing}
@@ -621,8 +630,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </button>
 
             <div className="text-right">
-              <div className="text-[10px] text-slate-400 uppercase font-mono">Available Capital</div>
-              <div className="text-sm font-bold font-mono text-emerald-400 tabular-nums">
+              <div className="text-[10px] text-slate-400 uppercase font-mono">Available</div>
+              <div className="text-xs sm:text-sm font-bold font-mono text-emerald-400 tabular-nums">
                 ${userBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </div>
             </div>
@@ -1248,7 +1257,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           {/* ==================================================== */}
           {activeTab === 'investments' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-bold text-white tracking-tight">
                     Active Mutual Fund Portfolios
@@ -1260,7 +1269,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <button
                   onClick={handleSyncAccruals}
                   disabled={refreshing}
-                  className="gold-button flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
+                  className="gold-button self-start sm:self-auto flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer shrink-0"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                   <span>Sync Accrued Yield</span>
@@ -1779,30 +1788,32 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </div>
                 ) : (
                   <div className="glass-card rounded-2xl overflow-hidden">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider border-b border-white/10">
-                        <tr>
-                          <th className="px-4 py-3">Partner Name</th>
-                          <th className="px-4 py-3">Email</th>
-                          <th className="px-4 py-3">Commission Earned</th>
-                          <th className="px-4 py-3">Date Joined</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/5">
-                        {referralData.referrals.map((r: any) => (
-                          <tr key={r.id}>
-                            <td className="px-4 py-3 font-semibold text-white">{r.refereeName}</td>
-                            <td className="px-4 py-3 text-slate-400 font-mono">{r.refereeEmail}</td>
-                            <td className="px-4 py-3 font-mono font-bold text-emerald-400">
-                              +${r.commissionEarned.toFixed(2)}
-                            </td>
-                            <td className="px-4 py-3 text-slate-400 font-mono">
-                              {new Date(r.createdAt).toLocaleDateString()}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs text-left">
+                        <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider border-b border-white/10">
+                          <tr>
+                            <th className="px-4 py-3">Partner Name</th>
+                            <th className="px-4 py-3">Email</th>
+                            <th className="px-4 py-3">Commission Earned</th>
+                            <th className="px-4 py-3">Date Joined</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-white/5">
+                          {referralData.referrals.map((r: any) => (
+                            <tr key={r.id}>
+                              <td className="px-4 py-3 font-semibold text-white whitespace-nowrap">{r.refereeName}</td>
+                              <td className="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">{r.refereeEmail}</td>
+                              <td className="px-4 py-3 font-mono font-bold text-emerald-400 whitespace-nowrap">
+                                +${r.commissionEarned.toFixed(2)}
+                              </td>
+                              <td className="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">
+                                {new Date(r.createdAt).toLocaleDateString()}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>
@@ -1814,7 +1825,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           {/* TAB 9: ADVISORY LIVE CHAT */}
           {/* ==================================================== */}
           {activeTab === 'chat' && (
-            <div className="max-w-3xl mx-auto space-y-4 h-[calc(100vh-14rem)] flex flex-col">
+            <div className="max-w-3xl mx-auto space-y-4 h-[calc(100dvh-9rem)] min-h-[420px] max-h-[760px] flex flex-col">
               
               <div className="space-y-1 shrink-0">
                 <h2 className="text-xl font-bold text-white tracking-tight">
@@ -1826,7 +1837,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </div>
 
               {/* Chat Thread Box */}
-              <div className="flex-1 glass-card rounded-2xl p-4 sm:p-6 overflow-y-auto flex flex-col space-y-4">
+              <div className="flex-1 min-h-0 glass-card rounded-2xl p-4 sm:p-6 overflow-y-auto flex flex-col space-y-4">
                 {chatMessages.length === 0 ? (
                   <div className="m-auto text-center space-y-2 text-xs text-slate-400">
                     <MessageSquare className="h-8 w-8 mx-auto text-slate-600" />
@@ -1836,7 +1847,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   chatMessages.map((msg) => (
                     <div
                       key={msg.id}
-                      className={`flex flex-col max-w-[80%] ${
+                      className={`flex flex-col max-w-[85%] sm:max-w-[75%] ${
                         msg.senderRole === 'user' ? 'ml-auto items-end' : 'mr-auto items-start'
                       }`}
                     >
@@ -1845,7 +1856,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                       <div
-                        className={`rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                        className={`rounded-2xl px-4 py-2.5 text-xs leading-relaxed break-words max-w-full ${
                           msg.senderRole === 'user'
                             ? 'gold-button text-slate-950 rounded-tr-none font-bold'
                             : 'bg-slate-800/90 text-slate-200 border border-white/10 rounded-tl-none'
@@ -1910,7 +1921,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   Personal Information
                 </h3>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] text-slate-400 mb-1">First Name</label>
                     <input

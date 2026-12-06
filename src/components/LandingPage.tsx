@@ -67,26 +67,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen bg-[#060a12] text-slate-100 overflow-x-hidden selection:bg-amber-500/20 selection:text-amber-200">
+    <div className="relative min-h-screen bg-[#060a12] text-slate-100 overflow-x-clip selection:bg-amber-500/20 selection:text-amber-200">
       
       {/* 1. Global Announcement Banner */}
       {settings.announcementActive && settings.announcementText && (
         <div className="bg-gradient-to-r from-slate-950 via-[#101728] to-slate-950 border-b border-amber-500/15 py-2 px-4 text-center">
           <div className="mx-auto flex max-w-7xl items-center justify-center gap-2.5 text-xs font-medium text-amber-200/90 tracking-wide">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0"></span>
             <span>{settings.announcementText}</span>
           </div>
         </div>
       )}
 
       {/* 2. Hero Section — Immersive Cinematic Asset Management Vignette */}
-      <section id="hero" className="relative pt-20 pb-24 md:pt-28 md:pb-36 overflow-hidden border-b border-white/[0.08]">
+      <section id="hero" className="relative pt-6 pb-16 sm:pt-8 sm:pb-20 md:pt-12 md:pb-24 overflow-hidden border-b border-white/[0.08]">
         {/* Soft atmospheric depth lights */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[450px] bg-gradient-to-tr from-amber-500/8 via-blue-900/10 to-transparent blur-3xl pointer-events-none rounded-full" />
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-500/5 blur-3xl pointer-events-none rounded-full" />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Left Column: Core Proposition */}
             <div className="lg:col-span-7 space-y-7">
@@ -140,7 +140,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               {/* Trust Subtext */}
-              <div className="pt-4 flex items-center gap-8 text-xs text-slate-400 border-t border-slate-800/80">
+              <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400 border-t border-slate-800/80">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
                   <span>Tier-1 Segregated Custody</span>

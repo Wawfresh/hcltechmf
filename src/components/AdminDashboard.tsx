@@ -16,7 +16,8 @@ import {
   Send,
   X,
   LogOut,
-  ArrowLeft
+  ArrowLeft,
+  Menu
 } from 'lucide-react';
 import { api } from '../utils/apiClient.js';
 
@@ -43,6 +44,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onBackToPortal
 }) => {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const selectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setMobileNavOpen(false);
+  };
 
   // State
   const [metrics, setMetrics] = useState<any>(null);
@@ -338,13 +345,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#060a12] text-slate-100 flex flex-col md:flex-row font-sans">
+    <div className="min-h-screen bg-[#060a12] text-slate-100 flex flex-col md:flex-row font-sans w-full max-w-full overflow-x-clip">
       
+      {/* Mobile Drawer Backdrop */}
+      {mobileNavOpen && (
+        <div
+          onClick={() => setMobileNavOpen(false)}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm md:hidden"
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-full md:w-64 border-r border-white/[0.08] bg-[#070b14] shrink-0 flex flex-col justify-between">
+      <aside className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] md:static md:w-64 md:max-w-none md:sticky md:top-0 md:h-screen md:overflow-y-auto border-r border-white/[0.08] bg-[#070b14] shrink-0 flex flex-col justify-between transition-transform duration-200 overflow-y-auto ${
+        mobileNavOpen ? 'translate-x-0 flex' : '-translate-x-full hidden md:flex md:translate-x-0'
+      }`}>
         <div>
           {/* Header */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-white/[0.08]">
+          <div className="h-16 flex items-center justify-between px-6 border-b border-white/[0.08] shrink-0">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 border border-amber-500/30 text-amber-300 font-bold">
                 <ShieldAlert className="h-4 w-4" />
@@ -354,11 +371,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="text-[10px] text-amber-300 font-mono">ADMINISTRATION</div>
               </div>
             </div>
+            <button
+              onClick={() => setMobileNavOpen(false)}
+              className="md:hidden text-slate-400 hover:text-white p-1"
+              aria-label="Close admin menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
           <nav className="p-3 space-y-1 text-xs font-medium">
             <button
-              onClick={() => setActiveTab('overview')}
+              onClick={() => selectTab('overview')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'overview'
                   ? 'gold-button font-bold'
@@ -370,7 +394,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('users')}
+              onClick={() => selectTab('users')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'users'
                   ? 'gold-button font-bold'
@@ -387,7 +411,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('deposits')}
+              onClick={() => selectTab('deposits')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'deposits'
                   ? 'gold-button font-bold'
@@ -406,7 +430,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('withdrawals')}
+              onClick={() => selectTab('withdrawals')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'withdrawals'
                   ? 'gold-button font-bold'
@@ -425,7 +449,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('plans')}
+              onClick={() => selectTab('plans')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'plans'
                   ? 'gold-button font-bold'
@@ -437,7 +461,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('payment_methods')}
+              onClick={() => selectTab('payment_methods')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'payment_methods'
                   ? 'gold-button font-bold'
@@ -449,7 +473,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('kyc')}
+              onClick={() => selectTab('kyc')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'kyc'
                   ? 'gold-button font-bold'
@@ -468,7 +492,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('chat')}
+              onClick={() => selectTab('chat')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'chat'
                   ? 'gold-button font-bold'
@@ -487,7 +511,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('settings')}
+              onClick={() => selectTab('settings')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                 activeTab === 'settings'
                   ? 'gold-button font-bold'
@@ -520,27 +544,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </aside>
 
       {/* Main Admin Viewport */}
-      <main className="flex-1 flex flex-col min-w-0 bg-[#060a12]">
+      <main className="flex-1 flex flex-col min-w-0 w-full bg-[#060a12] overflow-x-clip">
         
         {/* Header */}
-        <header className="h-16 border-b border-white/[0.08] bg-[#070b14]/90 px-6 flex items-center justify-between shrink-0 backdrop-blur-md">
-          <div className="flex items-center gap-3">
-            <h1 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.08] bg-[#070b14]/95 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button
+              onClick={() => setMobileNavOpen(true)}
+              className="md:hidden flex items-center justify-center p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white shrink-0"
+              aria-label="Open admin menu"
+            >
+              <Menu className="h-5 w-5 text-amber-400" />
+            </button>
+
+            <h1 className="text-xs font-bold text-white uppercase tracking-wider font-mono truncate">
               {activeTab.replace('_', ' ')}
             </h1>
-            <span className="text-slate-700">|</span>
-            <span className="text-xs text-amber-300 font-mono">
-              SYSTEM ROOT: OPERATIONAL
+            <span className="text-slate-700 hidden sm:inline">|</span>
+            <span className="text-xs text-amber-300 font-mono hidden sm:inline whitespace-nowrap">
+              ADMIN CONSOLE
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               onClick={fetchAdminData}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs text-slate-300 hover:text-white cursor-pointer font-mono"
+              className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 sm:px-3 py-1.5 text-xs text-slate-300 hover:text-white cursor-pointer font-mono whitespace-nowrap"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Refresh Records</span>
+              <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">Refresh Records</span>
+              <span className="sm:hidden">Refresh</span>
             </button>
           </div>
         </header>
@@ -727,29 +760,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 {u.kycStatus}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-right space-x-2">
-                              <button
-                                onClick={() => {
-                                  setAdjustBalanceUserId(u.id);
-                                  setAdjustAmount('');
-                                  setAdjustReason('');
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
-                              >
-                                Adjust Balance
-                              </button>
-                              {u?.role !== 'admin' && (
+                            <td className="px-4 py-3 text-right">
+                              <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                                 <button
-                                  onClick={() => handleToggleUserStatus(u.id, u.status)}
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                                    u.status === 'active'
-                                      ? 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30'
-                                      : 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30'
-                                  }`}
+                                  onClick={() => {
+                                    setAdjustBalanceUserId(u.id);
+                                    setAdjustAmount('');
+                                    setAdjustReason('');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
                                 >
-                                  {u.status === 'active' ? 'Suspend' : 'Activate'}
+                                  Adjust Balance
                                 </button>
-                              )}
+                                {u?.role !== 'admin' && (
+                                  <button
+                                    onClick={() => handleToggleUserStatus(u.id, u.status)}
+                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                                      u.status === 'active'
+                                        ? 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30'
+                                        : 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30'
+                                    }`}
+                                  >
+                                    {u.status === 'active' ? 'Suspend' : 'Activate'}
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -768,7 +803,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="space-y-4">
               
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {(['all', 'pending', 'approved', 'rejected'] as const).map((filter) => (
                     <button
                       key={filter}
@@ -827,9 +862,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 {d.status}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-right space-x-2">
+                            <td className="px-4 py-3 text-right">
                               {d.status === 'pending' ? (
-                                <>
+                                <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                                   <button
                                     onClick={() => handleApproveDeposit(d.id)}
                                     className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
@@ -842,7 +877,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   >
                                     Reject
                                   </button>
-                                </>
+                                </div>
                               ) : (
                                 <span className="text-[11px] text-slate-500 font-mono">Processed</span>
                               )}
@@ -900,9 +935,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               {w.status}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right space-x-2">
+                          <td className="px-4 py-3 text-right">
                             {w.status === 'pending' ? (
-                              <>
+                              <div className="flex items-center justify-end gap-2 whitespace-nowrap">
                                 <button
                                   onClick={() => handleApproveWithdrawal(w.id)}
                                   className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer"
@@ -915,7 +950,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 >
                                   Reject &amp; Refund
                                 </button>
-                              </>
+                              </div>
                             ) : (
                               <span className="text-[11px] text-slate-500 font-mono">Dispatched</span>
                             )}
@@ -935,7 +970,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'plans' && (
             <div className="space-y-4">
               
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-white">Configured Mutual Funds Plans</h2>
                   <p className="text-xs text-slate-400">Create, edit ROI rates, durations, and minimum amounts.</p>
@@ -956,7 +991,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     });
                     setIsPlanModalOpen(true);
                   }}
-                  className="gold-button flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer uppercase tracking-wider"
+                  className="gold-button self-start sm:self-auto flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer uppercase tracking-wider shrink-0"
                 >
                   <Plus className="h-4 w-4" />
                   <span>New Mutual Fund Plan</span>
@@ -1032,7 +1067,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'payment_methods' && (
             <div className="space-y-4">
               
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-white">Deposit Channels &amp; Wallets</h2>
                   <p className="text-xs text-slate-400">Configure institutional receiving addresses for client deposits.</p>
@@ -1051,7 +1086,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     });
                     setIsPmModalOpen(true);
                   }}
-                  className="gold-button flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer uppercase tracking-wider"
+                  className="gold-button self-start sm:self-auto flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer uppercase tracking-wider shrink-0"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Add Payment Method</span>
@@ -1134,58 +1169,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'kyc' && (
             <div className="space-y-4">
               <div className="glass-card rounded-2xl overflow-hidden">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider border-b border-white/10">
-                    <tr>
-                      <th className="px-4 py-3">Client</th>
-                      <th className="px-4 py-3">Document Type</th>
-                      <th className="px-4 py-3">ID Number</th>
-                      <th className="px-4 py-3">Submitted</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Review Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {kycList.map((k) => (
-                      <tr key={k.id} className="hover:bg-slate-800/40 transition-colors">
-                        <td className="px-4 py-3 font-semibold text-white">
-                          <div>{k.name}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">{k.email}</div>
-                        </td>
-                        <td className="px-4 py-3 text-slate-300">{k.kycDetails?.idType || 'Passport'}</td>
-                        <td className="px-4 py-3 font-mono text-slate-200">{k.kycDetails?.idNumber}</td>
-                        <td className="px-4 py-3 text-slate-400 font-mono">
-                          {k.kycDetails?.submittedAt ? new Date(k.kycDetails.submittedAt).toLocaleDateString() : 'N/A'}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase ${
-                            k.kycStatus === 'verified'
-                              ? 'bg-emerald-500/20 text-emerald-400'
-                              : k.kycStatus === 'rejected'
-                              ? 'bg-rose-500/20 text-rose-400'
-                              : 'bg-amber-500/20 text-amber-300'
-                          }`}>
-                            {k.kycStatus}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right space-x-2">
-                          <button
-                            onClick={() => handleReviewKyc(k.id, 'verified')}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 cursor-pointer"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => handleReviewKyc(k.id, 'rejected')}
-                            className="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-semibold hover:bg-rose-500/30 cursor-pointer"
-                          >
-                            Reject
-                          </button>
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider border-b border-white/10">
+                      <tr>
+                        <th className="px-4 py-3">Client</th>
+                        <th className="px-4 py-3">Document Type</th>
+                        <th className="px-4 py-3">ID Number</th>
+                        <th className="px-4 py-3">Submitted</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Review Action</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {kycList.map((k) => (
+                        <tr key={k.id} className="hover:bg-slate-800/40 transition-colors">
+                          <td className="px-4 py-3 font-semibold text-white">
+                            <div>{k.name}</div>
+                            <div className="text-[10px] text-slate-400 font-mono">{k.email}</div>
+                          </td>
+                          <td className="px-4 py-3 text-slate-300 whitespace-nowrap">{k.kycDetails?.idType || 'Passport'}</td>
+                          <td className="px-4 py-3 font-mono text-slate-200 whitespace-nowrap">{k.kycDetails?.idNumber}</td>
+                          <td className="px-4 py-3 text-slate-400 font-mono whitespace-nowrap">
+                            {k.kycDetails?.submittedAt ? new Date(k.kycDetails.submittedAt).toLocaleDateString() : 'N/A'}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase ${
+                              k.kycStatus === 'verified'
+                                ? 'bg-emerald-500/20 text-emerald-400'
+                                : k.kycStatus === 'rejected'
+                                ? 'bg-rose-500/20 text-rose-400'
+                                : 'bg-amber-500/20 text-amber-300'
+                            }`}>
+                              {k.kycStatus}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+                              <button
+                                onClick={() => handleReviewKyc(k.id, 'verified')}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 cursor-pointer"
+                              >
+                                Approve
+                              </button>
+                              <button
+                                onClick={() => handleReviewKyc(k.id, 'rejected')}
+                                className="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-semibold hover:bg-rose-500/30 cursor-pointer"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
@@ -1194,10 +1233,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* 8. ADVISORY LIVE DESK (User/Admin Chat) */}
           {/* ==================================================== */}
           {activeTab === 'chat' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-14rem)]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 md:h-[calc(100dvh-10rem)] md:min-h-[500px]">
               
               {/* Threads list */}
-              <div className="glass-card rounded-2xl overflow-y-auto">
+              <div className="glass-card rounded-2xl overflow-y-auto max-h-[260px] md:max-h-none">
                 <div className="p-3 border-b border-white/10 text-xs font-bold uppercase tracking-wider text-slate-400 font-mono">
                   Client Threads ({chatThreads.length})
                 </div>
@@ -1210,12 +1249,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         selectedChatUserId === t.userId ? 'bg-amber-500/10 border-l-2 border-amber-400' : 'hover:bg-slate-800/40'
                       }`}
                     >
-                      <div>
-                        <div className="text-xs font-bold text-white">{t.userName}</div>
+                      <div className="min-w-0 pr-2">
+                        <div className="text-xs font-bold text-white truncate">{t.userName}</div>
                         <div className="text-[11px] text-slate-400 truncate max-w-[180px] pt-0.5">{t.lastMessage}</div>
                       </div>
                       {t.unreadCount > 0 && (
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-slate-950">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-slate-950 shrink-0">
                           {t.unreadCount}
                         </span>
                       )}
@@ -1225,20 +1264,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Chat View */}
-              <div className="md:col-span-2 glass-card rounded-2xl flex flex-col justify-between overflow-hidden">
+              <div className="md:col-span-2 glass-card rounded-2xl flex flex-col justify-between overflow-hidden min-h-[380px] md:min-h-0">
                 {selectedChatUserId ? (
                   <>
-                    <div className="p-4 border-b border-white/10 flex items-center justify-between">
-                      <div className="text-xs font-bold text-white font-mono">
+                    <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0">
+                      <div className="text-xs font-bold text-white font-mono truncate">
                         Direct Advisory Thread with Client ({selectedChatUserId})
                       </div>
                     </div>
 
-                    <div className="flex-1 p-4 overflow-y-auto space-y-3">
+                    <div className="flex-1 min-h-0 p-4 overflow-y-auto space-y-3">
                       {activeChatMessages.map((m) => (
                         <div
                           key={m.id}
-                          className={`flex flex-col max-w-[80%] ${
+                          className={`flex flex-col max-w-[85%] sm:max-w-[75%] ${
                             m.senderRole === 'admin' ? 'ml-auto items-end' : 'mr-auto items-start'
                           }`}
                         >
@@ -1246,7 +1285,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {m.senderRole === 'admin' ? 'Admin Desk' : m.userName}
                           </div>
                           <div
-                            className={`rounded-2xl px-4 py-2 text-xs leading-relaxed ${
+                            className={`rounded-2xl px-4 py-2 text-xs leading-relaxed break-words max-w-full ${
                               m.senderRole === 'admin'
                                 ? 'gold-button text-slate-950 font-bold'
                                 : 'bg-slate-800 text-slate-200 border border-slate-700'
@@ -1366,7 +1405,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </label>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
                       Referral Commission Rate (%)
@@ -1421,8 +1460,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Adjust Balance Modal */}
       {adjustBalanceUserId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4">
-          <div className="relative w-full max-w-md glass-panel rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4 overflow-y-auto">
+          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto glass-panel rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <span className="text-sm font-bold text-white">Adjust Client Balance</span>
               <button onClick={() => setAdjustBalanceUserId(null)} className="text-slate-400 hover:text-white cursor-pointer">
@@ -1550,7 +1589,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">Daily ROI (%)</label>
                   <input
@@ -1620,8 +1659,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Payment Method Modal */}
       {isPmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4">
-          <div className="relative w-full max-w-md glass-panel rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4 overflow-y-auto">
+          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto glass-panel rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <span className="text-sm font-bold text-white">
                 {editingPm ? 'Edit Payment Method' : 'Add New Payment Method'}

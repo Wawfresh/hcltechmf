@@ -210,6 +210,14 @@ export default function App() {
     try {
       (window as any).Tawk_API = (window as any).Tawk_API || {};
       (window as any).Tawk_LoadStart = new Date();
+      (window as any).Tawk_API.onLoad = () => {
+        try {
+          const savedView = safeStorage.get('hcltechmf_view');
+          if (savedView === 'dashboard' || savedView === 'admin') {
+            (window as any).Tawk_API?.hideWidget?.();
+          }
+        } catch {}
+      };
 
       const s1 = document.createElement('script');
       s1.id = 'tawk-script';
@@ -260,8 +268,21 @@ export default function App() {
   const isAdmin = currentView === 'admin' && currentUser?.role === 'admin';
   const showLanding = !isDashboard && !isAdmin;
 
+  // Keep Tawk.to floating bubble only on public landing page so it doesn't float over User/Admin workspace buttons
+  useEffect(() => {
+    try {
+      const apiWidget = (window as any).Tawk_API;
+      if (!apiWidget) return;
+      if (showLanding) {
+        apiWidget.showWidget?.();
+      } else {
+        apiWidget.hideWidget?.();
+      }
+    } catch {}
+  }, [showLanding]);
+
   return (
-    <div className="min-h-screen bg-[#080C14] text-slate-100 flex flex-col font-sans relative">
+    <div className="min-h-screen bg-[#080C14] text-slate-100 flex flex-col font-sans relative overflow-x-clip">
       
       {/* Top Page Progress Loading Bar */}
       {isPageLoading && (
