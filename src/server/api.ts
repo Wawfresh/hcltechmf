@@ -52,6 +52,10 @@ setInterval(() => {
 // ==========================================
 
 apiRouter.get('/public/info', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+
   const settings = db.get('settings');
   const plans = db.get('plans').filter(p => p.status === 'active');
   const paymentMethods = db.get('payment_methods').filter(pm => pm.isEnabled);

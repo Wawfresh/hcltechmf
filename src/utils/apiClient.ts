@@ -66,7 +66,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
 export const api = {
   // Public
-  getPublicInfo: () => request<any>('/public/info'),
+  getPublicInfo: () => request<any>(`/public/info?_t=${Date.now()}`, { cache: 'no-store' }),
 
   // Auth
   register: (body: any) => request<any>('/auth/register', { method: 'POST', body: JSON.stringify(body) }),

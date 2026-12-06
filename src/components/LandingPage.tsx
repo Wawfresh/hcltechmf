@@ -58,13 +58,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const settings = publicInfo?.settings || {
     videoTitle: 'HCLTechMF Institutional Annual Asset Outlook & Strategic Performance',
     videoSubtitle: 'Watch our Chief Investment Officer review sovereign yield architecture, risk modeling framework, and audited mutual funds execution.',
-    videoEmbedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0',
+    videoEmbedUrl: '',
+    videoUrl: '',
     announcementText: 'Q4 Capital Allocation Strategy active: All mutual fund portfolios audited by Tier-1 independent custodians.',
     announcementActive: true,
     companyEmail: 'advisory@hcltechmf.com',
     companyPhone: '+1 (800) 555-HCLT',
     companyAddress: 'Level 42, One Canada Square, Financial District, London E14 5AA'
   };
+
+  const activeVideoUrl = (settings.videoEmbedUrl || settings.videoUrl || '').trim();
+  const isDirectVideoPreview = /\.(mp4|webm|m4v|mov)(\?.*)?$/i.test(activeVideoUrl);
 
   return (
     <div className="relative min-h-screen bg-[#060a12] text-slate-100 overflow-x-clip selection:bg-amber-500/20 selection:text-amber-200">
@@ -225,7 +229,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       onClick={() => setIsVideoModalOpen(true)}
                       className="rounded-2xl border border-white/10 bg-slate-950 overflow-hidden shadow-2xl relative aspect-video group cursor-pointer hover:border-amber-500/40 transition-all"
                     >
-                      <div className="absolute inset-0 bg-gradient-to-br from-[#0c1424] via-[#080d1a] to-[#04060c] flex flex-col items-center justify-center p-4 text-center">
+                      {isDirectVideoPreview && (
+                        <video
+                          key={activeVideoUrl}
+                          src={`${activeVideoUrl}#t=0.001`}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="absolute inset-0 w-full h-full object-cover opacity-45 pointer-events-none"
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#0c1424]/80 via-[#080d1a]/75 to-[#04060c]/85 flex flex-col items-center justify-center p-4 text-center">
                         <div className="relative z-10 space-y-2.5 max-w-xs">
                           <button
                             onClick={(e) => {
@@ -509,9 +523,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className="aspect-video w-full bg-black">
               {(() => {
-                let rawUrl = (settings.videoEmbedUrl || settings.videoUrl || '').trim();
+                const rawUrl = activeVideoUrl;
                 if (!rawUrl) {
-                  rawUrl = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1';
+                  return (
+                    <div className="w-full h-full flex items-center justify-center text-xs text-slate-400 font-mono p-6 text-center">
+                      {!publicInfo ? 'Loading institutional briefing video...' : 'No briefing video configured yet.'}
+                    </div>
+                  );
                 }
 
                 // 1. YouTube link conversion
@@ -549,10 +567,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 if (isDirectVideo) {
                   return (
                     <video
+                      key={rawUrl}
                       src={rawUrl}
                       controls
                       autoPlay
                       playsInline
+                      preload="auto"
                       className="w-full h-full object-contain bg-black"
                     />
                   );

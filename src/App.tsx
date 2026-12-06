@@ -163,6 +163,15 @@ export default function App() {
     }
   }, []);
 
+  const refreshPublicInfo = async () => {
+    try {
+      const info = await api.getPublicInfo().catch(() => null);
+      if (info) {
+        setPublicInfo(info);
+      }
+    } catch {}
+  };
+
   // Fetch Public Info and verify auth session seamlessly in background
   useEffect(() => {
     let isMounted = true;
@@ -201,6 +210,13 @@ export default function App() {
       isMounted = false;
     };
   }, []);
+
+  // Re-fetch public settings/video whenever returning to the landing page
+  useEffect(() => {
+    if (currentView === 'landing') {
+      refreshPublicInfo();
+    }
+  }, [currentView]);
 
   // Gracefully load Tawk.to live chat widget asynchronously without blocking UI
   useEffect(() => {
