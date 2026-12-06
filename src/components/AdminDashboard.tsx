@@ -17,7 +17,10 @@ import {
   X,
   LogOut,
   ArrowLeft,
-  Menu
+  Menu,
+  Upload,
+  CheckCircle2,
+  Film
 } from 'lucide-react';
 import { api } from '../utils/apiClient.js';
 
@@ -106,6 +109,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [selectedChatUserId, setSelectedChatUserId] = useState<string | null>(null);
   const [activeChatMessages, setActiveChatMessages] = useState<any[]>([]);
   const [adminReplyText, setAdminReplyText] = useState('');
+
+  // Direct MP4 Video Upload state
+  const videoFileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const [videoUploading, setVideoUploading] = useState(false);
+  const [videoUploadProgress, setVideoUploadProgress] = useState(0);
+  const [videoUploadStatus, setVideoUploadStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const isFetchingAdminRef = React.useRef(false);
 
@@ -341,6 +350,56 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       fetchAdminData();
     } catch (err: any) {
       setActionAlert({ type: 'error', text: err.message || 'Settings update failed.' });
+    }
+  };
+
+  const handleUploadVideoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const maxBytes = 150 * 1024 * 1024;
+    const validExt = /\.(mp4|m4v|mov|webm)$/i.test(file.name);
+    if (!validExt) {
+      const msg = 'Please select a valid .mp4, .m4v, .mov, or .webm video file.';
+      setVideoUploadStatus({ type: 'error', text: msg });
+      setActionAlert({ type: 'error', text: msg });
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > maxBytes) {
+      const msg = 'Video file exceeds the 150 MB maximum upload limit.';
+      setVideoUploadStatus({ type: 'error', text: msg });
+      setActionAlert({ type: 'error', text: msg });
+      e.target.value = '';
+      return;
+    }
+
+    setVideoUploading(true);
+    setVideoUploadProgress(0);
+    setVideoUploadStatus(null);
+
+    try {
+      const res = await api.admin.uploadVideo(file, (pct) => setVideoUploadProgress(pct));
+      if (res?.settings) {
+        setSettings(res.settings);
+      } else if (res?.url) {
+        setSettings((prev: any) => ({
+          ...(prev || {}),
+          videoEmbedUrl: res.url,
+          videoUrl: res.url
+        }));
+      }
+      const successText = `Uploaded "${file.name}" and published to the homepage video player.`;
+      setVideoUploadStatus({ type: 'success', text: successText });
+      setActionAlert({ type: 'success', text: successText });
+    } catch (err: any) {
+      const errMsg = err?.message || 'Video upload failed.';
+      setVideoUploadStatus({ type: 'error', text: errMsg });
+      setActionAlert({ type: 'error', text: errMsg });
+    } finally {
+      setVideoUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -1340,7 +1399,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </label>
                   <input
                     type="text"
-                    value={settings.videoTitle}
+                    value={settings.videoTitle || ''}
                     onChange={(e) => setSettings({ ...settings, videoTitle: e.target.value })}
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
                   />
@@ -1352,7 +1411,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </label>
                   <textarea
                     rows={2}
-                    value={settings.videoSubtitle}
+                    value={settings.videoSubtitle || ''}
                     onChange={(e) => setSettings({ ...settings, videoSubtitle: e.target.value })}
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-amber-400 focus:outline-none"
                   />
@@ -1364,14 +1423,96 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </label>
                   <input
                     type="text"
-                    value={settings.videoEmbedUrl}
+                    value={settings.videoEmbedUrl || ''}
                     onChange={(e) => setSettings({ ...settings, videoEmbedUrl: e.target.value })}
-                    placeholder="https://www.youtube-nocookie.com/embed/..."
+                    placeholder="https://www.youtube-nocookie.com/embed/... or /videos/briefing.mp4"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white font-mono focus:border-amber-400 focus:outline-none"
                   />
                   <p className="text-[11px] text-slate-400 mt-1">
-                    Input standard embed link or direct streaming video URL.
+                    Paste a YouTube/Vimeo link, enter a direct MP4 URL, or upload an MP4 video file below.
                   </p>
+                </div>
+
+                <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/70 p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                        <Film className="h-4 w-4 text-amber-400 shrink-0" />
+                        <span>Upload Direct MP4 Video</span>
+                      </div>
+                      <p className="text-[11px] text-slate-400">
+                        Accepts MP4, M4V, MOV, or WebM up to 150 MB. Automatically publishes to your homepage.
+                      </p>
+                    </div>
+
+                    <input
+                      ref={videoFileInputRef}
+                      type="file"
+                      accept="video/mp4,.mp4,.m4v,.mov,.webm"
+                      onChange={handleUploadVideoFile}
+                      disabled={videoUploading}
+                      className="hidden"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => videoFileInputRef.current?.click()}
+                      disabled={videoUploading}
+                      className="gold-button inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-950 min-h-[42px] shrink-0 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      <Upload className="h-4 w-4" />
+                      <span>{videoUploading ? `Uploading ${videoUploadProgress}%` : 'Upload MP4 File'}</span>
+                    </button>
+                  </div>
+
+                  {videoUploading && (
+                    <div className="space-y-1.5">
+                      <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-200"
+                          style={{ width: `${videoUploadProgress}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] font-mono text-amber-300">
+                        <span>Streaming video to server...</span>
+                        <span>{videoUploadProgress}%</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {videoUploadStatus && (
+                    <div
+                      className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
+                        videoUploadStatus.type === 'success'
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                          : 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+                      }`}
+                    >
+                      {videoUploadStatus.type === 'success' && (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+                      )}
+                      <span>{videoUploadStatus.text}</span>
+                    </div>
+                  )}
+
+                  {/\.(mp4|webm|m4v|mov)(\?.*)?$/i.test(settings.videoEmbedUrl || '') && (
+                    <div className="pt-1 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                        <span className="font-semibold text-slate-300">Active Direct Video Preview</span>
+                        <span className="font-mono text-amber-300 truncate max-w-[240px] sm:max-w-sm">
+                          {settings.videoEmbedUrl}
+                        </span>
+                      </div>
+                      <video
+                        key={settings.videoEmbedUrl}
+                        src={settings.videoEmbedUrl}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full aspect-video rounded-xl bg-black border border-slate-800"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 

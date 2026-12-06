@@ -132,6 +132,46 @@ export const api = {
     sendUserChatMessage: (userId: string, text: string) => request<any>(`/admin/chat/${userId}`, { method: 'POST', body: JSON.stringify({ text }) }),
     sendAdminChat: (userId: string, text: string) => request<any>(`/admin/chat/${userId}`, { method: 'POST', body: JSON.stringify({ text }) }),
     getSettings: () => request<any>('/admin/settings'),
-    updateSettings: (body: any) => request<any>('/admin/settings', { method: 'PUT', body: JSON.stringify(body) })
+    updateSettings: (body: any) => request<any>('/admin/settings', { method: 'PUT', body: JSON.stringify(body) }),
+    uploadVideo: (file: File, onProgress?: (percent: number) => void): Promise<any> => {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `${API_BASE}/admin/upload-video`, true);
+        xhr.timeout = 5 * 60 * 1000;
+
+        const token = getToken();
+        if (token) {
+          xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        }
+        xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+        xhr.setRequestHeader('X-Video-Filename', encodeURIComponent(file.name || 'briefing.mp4'));
+
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable && onProgress) {
+            onProgress(Math.min(100, Math.round((evt.loaded / evt.total) * 100)));
+          }
+        };
+
+        xhr.onload = () => {
+          const contentType = (xhr.getResponseHeader('content-type') || '').toLowerCase();
+          if (contentType.includes('text/html')) {
+            return reject(new Error('Upload endpoint unreachable (server returned HTML).'));
+          }
+          let data: any = {};
+          try {
+            data = JSON.parse(xhr.responseText || '{}');
+          } catch {}
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(data);
+          } else {
+            reject(new Error(data.error || `Upload failed with status ${xhr.status}`));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error('Network error while uploading video.'));
+        xhr.ontimeout = () => reject(new Error('Video upload timed out. Please try a smaller MP4 or check your connection.'));
+        xhr.send(file);
+      });
+    }
   }
 };
