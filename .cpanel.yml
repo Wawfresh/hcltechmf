@@ -1,0 +1,12 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/hcltqeiu/repositories/HCLTechMF
+    - export PUBLICPATH=/home/hcltqeiu/public_html
+    - /bin/mkdir -p $DEPLOYPATH/tmp
+    - /bin/mkdir -p $PUBLICPATH/tmp
+    - /bin/cp -rf $DEPLOYPATH/dist/* $PUBLICPATH/
+    - /bin/cp -f $DEPLOYPATH/app.js $DEPLOYPATH/
+    - /bin/touch $DEPLOYPATH/tmp/restart.txt
+    - /bin/touch $PUBLICPATH/tmp/restart.txt
+    - /bin/echo "HCLTechMF app and static assets deployed successfully."

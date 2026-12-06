@@ -1,0 +1,6 @@
+{
+  "name": "HCLTechMF",
+  "description": "Next-generation institutional mutual funds and asset management platform featuring high-yield structured plans, automated dividend accrual, secure deposits, and comprehensive portfolio administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
