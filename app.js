@@ -1,12 +1,15 @@
 // server.ts
 import express from "express";
-import path2 from "path";
-import fs2 from "fs";
-import { fileURLToPath } from "url";
+import path3 from "path";
+import fs3 from "fs";
+import { fileURLToPath as fileURLToPath2 } from "url";
 import dotenv from "dotenv";
 
 // src/server/api.ts
 import { Router } from "express";
+import fs2 from "fs";
+import path2 from "path";
+import { fileURLToPath } from "url";
 
 // src/server/db.ts
 import fs from "fs";
@@ -860,6 +863,31 @@ function runInvestmentAccrualEngine() {
 }
 
 // src/server/api.ts
+var __apiFilename = fileURLToPath(import.meta.url);
+var __apiDirname = path2.dirname(__apiFilename);
+var PROJECT_ROOT = __apiDirname.endsWith(path2.join("src", "server")) ? path2.resolve(__apiDirname, "..", "..") : __apiDirname;
+var VIDEOS_UPLOAD_DIR = path2.resolve(PROJECT_ROOT, "public", "videos");
+var MAX_VIDEO_BYTES = 150 * 1024 * 1024;
+function isSafeVideoUrl(value) {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (/^\/videos\/[a-zA-Z0-9._-]+$/.test(trimmed)) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+function hasValidVideoMagicBytes(buf, ext) {
+  if (buf.length < 12) return false;
+  if (ext === ".webm") {
+    return buf[0] === 26 && buf[1] === 69 && buf[2] === 223 && buf[3] === 163;
+  }
+  const boxType = buf.subarray(4, 8).toString("ascii");
+  return boxType === "ftyp" || boxType === "moov" || boxType === "mdat" || boxType === "free" || boxType === "wide";
+}
 var apiRouter = Router();
 setInterval(() => {
   try {
@@ -1738,8 +1766,128 @@ apiRouter.get("/admin/settings", requireAdmin, (_req, res) => {
   const settings = db.get("settings");
   res.json({ settings });
 });
+apiRouter.post("/admin/upload-video", requireAdmin, (req, res) => {
+  const contentLength = Number(req.headers["content-length"] || 0);
+  if (contentLength > MAX_VIDEO_BYTES) {
+    return res.status(413).json({ error: "Video file exceeds the 150 MB maximum upload limit." });
+  }
+  const rawNameHeader = String(req.headers["x-video-filename"] || "briefing.mp4");
+  let decodedName = rawNameHeader;
+  try {
+    decodedName = decodeURIComponent(rawNameHeader);
+  } catch {
+  }
+  const baseName = path2.basename(decodedName);
+  const rawExt = path2.extname(baseName).toLowerCase();
+  const allowedExts = /* @__PURE__ */ new Set([".mp4", ".m4v", ".mov", ".webm"]);
+  if (!allowedExts.has(rawExt)) {
+    return res.status(400).json({ error: "Only MP4, M4V, MOV, or WebM video files are supported." });
+  }
+  const safeSlug = path2.basename(baseName, rawExt).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "briefing";
+  const finalFilename = `hcltechmf-${Date.now()}-${safeSlug}${rawExt}`;
+  const finalPath = path2.resolve(VIDEOS_UPLOAD_DIR, finalFilename);
+  const tempPath = path2.resolve(VIDEOS_UPLOAD_DIR, `.upload-${Date.now()}-${Math.random().toString(36).slice(2)}.part`);
+  if (!finalPath.startsWith(VIDEOS_UPLOAD_DIR + path2.sep) || !tempPath.startsWith(VIDEOS_UPLOAD_DIR + path2.sep)) {
+    return res.status(400).json({ error: "Invalid upload destination path." });
+  }
+  fs2.mkdirSync(VIDEOS_UPLOAD_DIR, { recursive: true });
+  const writeStream = fs2.createWriteStream(tempPath, { flags: "wx" });
+  let totalBytes = 0;
+  let checkedHeader = false;
+  const headerChunks = [];
+  let headerByteCount = 0;
+  let aborted = false;
+  const cleanupTemp = () => {
+    try {
+      if (fs2.existsSync(tempPath)) fs2.unlinkSync(tempPath);
+    } catch {
+    }
+  };
+  const failUpload = (status, message) => {
+    if (aborted) return;
+    aborted = true;
+    req.unpipe(writeStream);
+    writeStream.destroy();
+    cleanupTemp();
+    if (!res.headersSent) {
+      res.status(status).json({ error: message });
+    }
+  };
+  req.on("data", (chunk) => {
+    if (aborted) return;
+    totalBytes += chunk.length;
+    if (totalBytes > MAX_VIDEO_BYTES) {
+      return failUpload(413, "Video file exceeds the 150 MB maximum upload limit.");
+    }
+    if (!checkedHeader) {
+      headerChunks.push(chunk);
+      headerByteCount += chunk.length;
+      if (headerByteCount >= 12) {
+        checkedHeader = true;
+        const headBuf = Buffer.concat(headerChunks, headerByteCount);
+        if (!hasValidVideoMagicBytes(headBuf, rawExt)) {
+          return failUpload(400, "Uploaded file does not match a valid MP4/video container.");
+        }
+      }
+    }
+    if (!writeStream.write(chunk)) {
+      req.pause();
+      writeStream.once("drain", () => {
+        if (!aborted) req.resume();
+      });
+    }
+  });
+  req.on("end", () => {
+    if (aborted) return;
+    if (totalBytes === 0) {
+      return failUpload(400, "Empty video file received.");
+    }
+    if (!checkedHeader) {
+      return failUpload(400, "Uploaded file does not match a valid MP4/video container.");
+    }
+    writeStream.end(() => {
+      if (aborted) return;
+      try {
+        fs2.renameSync(tempPath, finalPath);
+        const videoPublicUrl = `/videos/${finalFilename}`;
+        db.update((data) => {
+          data.settings.videoEmbedUrl = videoPublicUrl;
+          data.settings.videoUrl = videoPublicUrl;
+        });
+        res.status(201).json({
+          message: "Video uploaded and published successfully.",
+          url: videoPublicUrl,
+          sizeBytes: totalBytes,
+          settings: db.get("settings")
+        });
+      } catch (err) {
+        cleanupTemp();
+        if (!res.headersSent) {
+          res.status(500).json({ error: err?.message || "Failed to finalize uploaded video." });
+        }
+      }
+    });
+  });
+  req.on("error", () => {
+    failUpload(400, "Video upload stream was interrupted.");
+  });
+  req.on("aborted", () => {
+    aborted = true;
+    writeStream.destroy();
+    cleanupTemp();
+  });
+  writeStream.on("error", () => {
+    failUpload(500, "Failed to write uploaded video on server.");
+  });
+});
 apiRouter.put("/admin/settings", requireAdmin, (req, res) => {
-  const updates = req.body;
+  const updates = req.body || {};
+  if (updates.videoEmbedUrl !== void 0 && !isSafeVideoUrl(updates.videoEmbedUrl)) {
+    return res.status(400).json({ error: "Please provide a valid http(s) embed URL or uploaded /videos/ path." });
+  }
+  if (updates.videoUrl !== void 0 && !isSafeVideoUrl(updates.videoUrl)) {
+    return res.status(400).json({ error: "Please provide a valid http(s) video URL or uploaded /videos/ path." });
+  }
   db.update((data) => {
     data.settings = {
       ...data.settings,
@@ -1813,14 +1961,14 @@ apiRouter.post("/admin/chat/:userId", requireAdmin, (req, res) => {
 
 // server.ts
 dotenv.config();
-var __filename = fileURLToPath(import.meta.url);
-var __dirname = path2.dirname(__filename);
+var __filename = fileURLToPath2(import.meta.url);
+var __dirname = path3.dirname(__filename);
 async function startServer() {
   await db.init();
   const app = express();
   const PORT = process.env.PORT || 3e3;
-  const distPath = path2.resolve(__dirname, "dist");
-  const hasDist = fs2.existsSync(path2.join(distPath, "index.html"));
+  const distPath = path3.resolve(__dirname, "dist");
+  const hasDist = fs3.existsSync(path3.join(distPath, "index.html"));
   const isProduction = process.env.NODE_ENV === "production" || hasDist;
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
@@ -1834,10 +1982,10 @@ async function startServer() {
       timestamp: (/* @__PURE__ */ new Date()).toISOString()
     });
   });
-  const videosPath = path2.resolve(__dirname, "dist", "videos");
-  const publicPath = path2.resolve(__dirname, "dist");
+  const videosPath = path3.resolve(__dirname, "dist", "videos");
+  const publicPath = path3.resolve(__dirname, "dist");
   app.use("/videos", express.static(videosPath));
-  app.use("/videos", express.static(path2.resolve(__dirname, "public", "videos")));
+  app.use("/videos", express.static(path3.resolve(__dirname, "public", "videos")));
   if (isProduction && hasDist) {
     app.use(express.static(distPath, {
       setHeaders: (res, filePath) => {
@@ -1855,7 +2003,7 @@ async function startServer() {
       res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
       res.setHeader("Pragma", "no-cache");
       res.setHeader("Expires", "0");
-      res.sendFile(path2.join(distPath, "index.html"));
+      res.sendFile(path3.join(distPath, "index.html"));
     });
   } else {
     const { createServer } = await import("vite");
